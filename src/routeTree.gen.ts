@@ -21,6 +21,7 @@ import { Route as ApiAiPdfChatRouteImport } from './routes/api/ai/pdf-chat'
 import { Route as ApiAiProvidersRouteImport } from './routes/api/ai/providers'
 import { Route as ApiArenaSplatRouteImport } from './routes/api/arena.$'
 import { Route as ApiCoarenaSplatRouteImport } from './routes/api/coarena.$'
+import { Route as ApiDolphinSplatRouteImport } from './routes/api/dolphin.$'
 import { Route as ApiGatewaySplatRouteImport } from './routes/api/gateway.$'
 import { Route as ApiNearaiSplatRouteImport } from './routes/api/nearai.$'
 import { Route as ApiSkillsLibraryRouteImport } from './routes/api/skills/library'
@@ -85,6 +86,11 @@ const ApiCoarenaSplatRoute = ApiCoarenaSplatRouteImport.update({
   path: '/api/coarena/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDolphinSplatRoute = ApiDolphinSplatRouteImport.update({
+  id: '/api/dolphin/$',
+  path: '/api/dolphin/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiGatewaySplatRoute = ApiGatewaySplatRouteImport.update({
   id: '/api/gateway/$',
   path: '/api/gateway/$',
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/api/ai/providers': typeof ApiAiProvidersRoute
   '/api/arena/$': typeof ApiArenaSplatRoute
   '/api/coarena/$': typeof ApiCoarenaSplatRoute
+  '/api/dolphin/$': typeof ApiDolphinSplatRoute
   '/api/gateway/$': typeof ApiGatewaySplatRoute
   '/api/nearai/$': typeof ApiNearaiSplatRoute
   '/api/skills/library': typeof ApiSkillsLibraryRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByTo {
   '/api/ai/providers': typeof ApiAiProvidersRoute
   '/api/arena/$': typeof ApiArenaSplatRoute
   '/api/coarena/$': typeof ApiCoarenaSplatRoute
+  '/api/dolphin/$': typeof ApiDolphinSplatRoute
   '/api/gateway/$': typeof ApiGatewaySplatRoute
   '/api/nearai/$': typeof ApiNearaiSplatRoute
   '/api/skills/library': typeof ApiSkillsLibraryRoute
@@ -149,6 +157,7 @@ export interface FileRoutesById {
   '/api/ai/providers': typeof ApiAiProvidersRoute
   '/api/arena/$': typeof ApiArenaSplatRoute
   '/api/coarena/$': typeof ApiCoarenaSplatRoute
+  '/api/dolphin/$': typeof ApiDolphinSplatRoute
   '/api/gateway/$': typeof ApiGatewaySplatRoute
   '/api/nearai/$': typeof ApiNearaiSplatRoute
   '/api/skills/library': typeof ApiSkillsLibraryRoute
@@ -168,6 +177,7 @@ export interface FileRouteTypes {
     | '/api/ai/providers'
     | '/api/arena/$'
     | '/api/coarena/$'
+    | '/api/dolphin/$'
     | '/api/gateway/$'
     | '/api/nearai/$'
     | '/api/skills/library'
@@ -185,6 +195,7 @@ export interface FileRouteTypes {
     | '/api/ai/providers'
     | '/api/arena/$'
     | '/api/coarena/$'
+    | '/api/dolphin/$'
     | '/api/gateway/$'
     | '/api/nearai/$'
     | '/api/skills/library'
@@ -202,6 +213,7 @@ export interface FileRouteTypes {
     | '/api/ai/providers'
     | '/api/arena/$'
     | '/api/coarena/$'
+    | '/api/dolphin/$'
     | '/api/gateway/$'
     | '/api/nearai/$'
     | '/api/skills/library'
@@ -220,6 +232,7 @@ export interface RootRouteChildren {
   ApiAiProvidersRoute: typeof ApiAiProvidersRoute
   ApiArenaSplatRoute: typeof ApiArenaSplatRoute
   ApiCoarenaSplatRoute: typeof ApiCoarenaSplatRoute
+  ApiDolphinSplatRoute: typeof ApiDolphinSplatRoute
   ApiGatewaySplatRoute: typeof ApiGatewaySplatRoute
   ApiNearaiSplatRoute: typeof ApiNearaiSplatRoute
 }
@@ -310,6 +323,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCoarenaSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/dolphin/$': {
+      id: '/api/dolphin/$'
+      path: '/api/dolphin/$'
+      fullPath: '/api/dolphin/$'
+      preLoaderRoute: typeof ApiDolphinSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/gateway/$': {
       id: '/api/gateway/$'
       path: '/api/gateway/$'
@@ -359,6 +379,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAiProvidersRoute: ApiAiProvidersRoute,
   ApiArenaSplatRoute: ApiArenaSplatRoute,
   ApiCoarenaSplatRoute: ApiCoarenaSplatRoute,
+  ApiDolphinSplatRoute: ApiDolphinSplatRoute,
   ApiGatewaySplatRoute: ApiGatewaySplatRoute,
   ApiNearaiSplatRoute: ApiNearaiSplatRoute,
 }
