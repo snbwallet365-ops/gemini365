@@ -21,7 +21,7 @@ export type AgentResult = {
 };
 
 type FreeModel = {
-  provider: "longcat" | "opencode" | "openrouter" | "mastra" | "bridge";
+  provider: "dolphin" | "longcat" | "opencode" | "openrouter" | "mastra" | "bridge";
   model: string;
   label: string;
   badge: "FREE" | "UNCENSORED" | "UNRESTRICTED" | "FALLBACK";
@@ -39,6 +39,11 @@ const LONGCAT_BASE = (
   process.env["LONGCAT_BASE_URL"] ?? "https://api.longcat.chat/openai/v1"
 ).replace(/\/+$/, "");
 
+/** Dolphin AI (OpenAI-compatible, unrestricted). Default brain for this app. */
+const DOLPHIN_BASE = (
+  process.env["DOLPHIN_BASE_URL"] ?? "https://api.dolphinaiunrestricted.com/v1"
+).replace(/\/+$/, "");
+
 /** Mastra Gateway (OpenAI-compatible, 747 models, metered): the reliable paid backstop. */
 const MASTRA_BASE = (process.env["MASTRA_BASE_URL"] ?? "https://gateway-api.mastra.ai/v1").replace(
   /\/+$/,
@@ -47,6 +52,13 @@ const MASTRA_BASE = (process.env["MASTRA_BASE_URL"] ?? "https://gateway-api.mast
 
 /** Free registry, in priority order. */
 export const FREE_MODELS: FreeModel[] = [
+  {
+    provider: "dolphin",
+    model: "uncensored",
+    label: "Dolphin Uncensored",
+    badge: "UNCENSORED",
+    note: "default brain, unrestricted answers",
+  },
   {
     provider: "longcat",
     model: "LongCat-2.6-Flash-Preview",
@@ -209,6 +221,12 @@ function longcatKeys(): string[] {
   );
 }
 
+function dolphinKeys(): string[] {
+  return [env("DOLPHIN_API_KEY"), env("OPENAI_API_KEY_7"), env("DOLPHIN_AI_API_KEY")].filter(
+    (key, index, all) => Boolean(key) && all.indexOf(key) === index,
+  );
+}
+
 function mastraKeys(): string[] {
   return [env("MASTRA_API_KEY"), env("MASTRA_GATEWAY_API_KEY")].filter(
     (key, index, all) => Boolean(key) && all.indexOf(key) === index,
@@ -216,6 +234,7 @@ function mastraKeys(): string[] {
 }
 
 function endpointFor(provider: FreeModel["provider"]): { base: string; keys: string[] } {
+  if (provider === "dolphin") return { base: DOLPHIN_BASE, keys: dolphinKeys() };
   if (provider === "bridge") return { base: BRIDGE_BASE, keys: bridgeKeys() };
   if (provider === "opencode") return { base: OPENCODE_BASE, keys: opencodeKeys() };
   if (provider === "openrouter") return { base: OPENROUTER_BASE, keys: openrouterKeys() };
@@ -225,6 +244,7 @@ function endpointFor(provider: FreeModel["provider"]): { base: string; keys: str
 
 /** Provider presence for the UI. Booleans only, never the keys themselves. */
 export function providerStatus(): {
+  dolphin: boolean;
   longcat: boolean;
   opencode: boolean;
   openrouter: boolean;
@@ -232,6 +252,7 @@ export function providerStatus(): {
   bridge: boolean;
 } {
   return {
+    dolphin: dolphinKeys().length > 0,
     longcat: longcatKeys().length > 0,
     mastra: mastraKeys().length > 0,
     bridge: bridgeKeys().length > 0,
@@ -359,7 +380,7 @@ export async function runVisaAgentChat(options: ChatOptions): Promise<AgentResul
         ),
       ]
     : FREE_MODELS;
-  const preferred = (options.preferredModel ?? process.env["DEFAULT_MODEL"] ?? "auto").trim();
+  const preferred = (options.preferredModel ?? process.env["DEFAULT_MODEL"] ?? "uncensored").trim();
   const queue =
     preferred && preferred !== "auto"
       ? [

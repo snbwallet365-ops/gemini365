@@ -24,6 +24,15 @@ export const PROXIES = {
     defaultModel: "openai/gpt-4o-mini",
     stream: true,
   },
+  dolphin: {
+    upstream: "https://api.dolphinaiunrestricted.com/v1",
+    envKey: "OPENAI_API_KEY_7",
+    allowed: ["/models", "/chat/completions"],
+    missingKeyMessage: "Server OPENAI_API_KEY_7 (Dolphin AI) is not configured.",
+    unsupportedMessage: "Unsupported Dolphin proxy path.",
+    defaultModel: "uncensored",
+    stream: true,
+  },
   arena: {
     upstream: "https://api.arena.ai/v1",
     envKey: "ARENA_API_KEY",
