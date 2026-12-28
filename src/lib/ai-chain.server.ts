@@ -314,6 +314,47 @@ export async function chatChain(request: Request): Promise<Response> {
     });
   }
 
+  // Default brain for this app: Dolphin AI "uncensored" (OpenAI-compatible, streams).
+  const dolphinKey = env["OPENAI_API_KEY_7"]?.trim() || env["DOLPHIN_API_KEY"]?.trim();
+  if (stream && dolphinKey) {
+    try {
+      const turns = (messages as { role: string; content: unknown }[]).flatMap((turn) =>
+        (turn.role === "system" || turn.role === "user" || turn.role === "assistant") &&
+        typeof turn.content === "string"
+          ? [{ role: turn.role, content: turn.content }]
+          : [],
+      );
+      const base = (env["DOLPHIN_BASE_URL"] ?? "https://api.dolphinaiunrestricted.com/v1").replace(
+        /\/+$/,
+        "",
+      );
+      const upstream = await fetch(`${base}/chat/completions`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${dolphinKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: env["DOLPHIN_MODEL"] ?? "uncensored",
+          messages: turns,
+          stream: true,
+          max_tokens: 4096,
+        }),
+      });
+      if (upstream.ok && upstream.body) {
+        return new Response(upstream.body, {
+          status: 200,
+          headers: {
+            "Content-Type": "text/event-stream",
+            "Cache-Control": "no-cache",
+            "x-provider": "dolphin",
+            "x-model": env["DOLPHIN_MODEL"] ?? "uncensored",
+          },
+        });
+      }
+      console.error("dolphin chat", upstream.status, (await upstream.text()).slice(0, 160));
+    } catch (error) {
+      console.error("dolphin chat", error);
+    }
+  }
+
   // Lovable's built-in AI answers first; the other routes only run when it cannot.
   if (stream && env["LOVABLE_API_KEY"]) {
     try {
